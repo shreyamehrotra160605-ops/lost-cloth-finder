@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<title>Hostel Laundry Finder</title>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+/* Animated background */
+
+body{
+
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+
+background:linear-gradient(-45deg,#667eea,#764ba2,#6dd5ed,#2193b0);
+background-size:400% 400%;
+
+animation:bgMove 12s infinite linear;
+
+overflow:hidden;
+}
+
+@keyframes bgMove{
+
+0%{background-position:0% 50%;}
+50%{background-position:100% 50%;}
+100%{background-position:0% 50%;}
+
+}
+
+/* floating icons */
+
+.icon{
+position:absolute;
+font-size:28px;
+animation:float 10s infinite linear;
+opacity:0.7;
+}
+
+@keyframes float{
+
+0%{
+transform:translateY(100vh) rotate(0deg);
+}
+
+100%{
+transform:translateY(-100vh) rotate(360deg);
+}
+
+}
+
+/* glass card */
+
+.container{
+
+width:520px;
+
+background:rgba(255,255,255,0.15);
+backdrop-filter:blur(18px);
+
+border-radius:20px;
+padding:35px;
+
+color:white;
+
+box-shadow:0 15px 40px rgba(0,0,0,0.35);
+
+animation:cardEnter 1s ease;
+
+}
+
+@keyframes cardEnter{
+
+from{
+opacity:0;
+transform:scale(0.9);
+}
+
+to{
+opacity:1;
+transform:scale(1);
+}
+
+}
+
+h1{
+text-align:center;
+margin-bottom:20px;
+}
+
+/* inputs */
+
+input,textarea{
+
+width:100%;
+padding:12px;
+border-radius:8px;
+border:none;
+margin:8px 0;
+outline:none;
+
+}
+
+/* animated buttons */
+
+button{
+
+width:100%;
+padding:13px;
+margin-top:10px;
+
+border:none;
+border-radius:8px;
+
+background:#ff7eb3;
+
+color:white;
+
+font-size:16px;
+
+cursor:pointer;
+
+transition:0.3s;
+
+position:relative;
+
+overflow:hidden;
+
+}
+
+button:hover{
+
+transform:scale(1.05);
+background:#ff4f9a;
+
+}
+
+/* ripple */
+
+button::after{
+
+content:"";
+position:absolute;
+
+width:0;
+height:0;
+
+background:rgba(255,255,255,0.4);
+
+border-radius:50%;
+
+top:50%;
+left:50%;
+
+transform:translate(-50%,-50%);
+
+transition:0.6s;
+
+}
+
+button:active::after{
+
+width:250px;
+height:250px;
+opacity:0;
+
+}
+
+/* preview image */
+
+.preview{
+
+width:100%;
+height:220px;
+object-fit:cover;
+border-radius:10px;
+
+margin-top:10px;
+
+display:none;
+
+transition:0.4s;
+
+}
+
+.preview:hover{
+
+transform:scale(1.05);
+
+}
+
+/* result cards */
+
+.resultCard{
+
+background:white;
+color:black;
+
+padding:15px;
+margin-top:15px;
+
+border-radius:12px;
+
+animation:slideUp 0.6s ease;
+
+}
+
+@keyframes slideUp{
+
+from{
+transform:translateY(40px);
+opacity:0;
+}
+
+to{
+transform:translateY(0);
+opacity:1;
+}
+
+}
+
+.resultCard img{
+
+width:100%;
+margin-top:10px;
+border-radius:8px;
+
+transition:0.4s;
+
+}
+
+.resultCard img:hover{
+
+transform:scale(1.05);
+
+}
+
+.hidden{
+display:none;
+}
+
+.success{
+background:#28a745;
+padding:10px;
+border-radius:6px;
+margin-top:10px;
+}
+
+.notfound{
+background:#dc3545;
+padding:10px;
+border-radius:6px;
+margin-top:10px;
+}
+
+</style>
+</head>
+
+
+
+<body>
+
+<!-- floating icons -->
+
+<div class="icon" style="left:10%">👕</div>
+<div class="icon" style="left:30%;animation-delay:2s">👖</div>
+<div class="icon" style="left:50%;animation-delay:4s">🧺</div>
+<div class="icon" style="left:70%;animation-delay:1s">👚</div>
+<div class="icon" style="left:85%;animation-delay:3s">🧦</div>
+
+
+<div class="container">
+
+
+<!-- LOGIN -->
+
+<div id="login">
+
+<h1>Laundry Finder</h1>
+
+<input id="regno" placeholder="Registration Number">
+<input id="email" placeholder="College Email">
+
+<button id="loginBtn">Login</button>
+
+</div>
+
+
+
+<!-- DASHBOARD -->
+
+<div id="dashboard" class="hidden">
+
+<h1>Dashboard</h1>
+
+<button id="reportBtn">Report Found Cloth</button>
+<button id="searchBtn">Search Lost Cloth</button>
+<button id="logoutBtn">Logout</button>
+
+</div>
+
+
+
+<!-- REPORT -->
+
+<div id="report" class="hidden">
+
+<h1>Upload Found Cloth</h1>
+
+<input id="type" placeholder="Cloth Type">
+<input id="color" placeholder="Color">
+<input id="size" placeholder="Size">
+<input id="brand" placeholder="Brand">
+<input id="pattern" placeholder="Pattern">
+<input id="room" placeholder="Room Number">
+
+<textarea id="notes" placeholder="Extra Notes"></textarea>
+
+<input type="file" id="imageUpload" accept="image/*">
+
+<img id="preview" class="preview">
+
+<button id="uploadCloth">Upload Cloth</button>
+<button class="back">Back</button>
+
+<div id="msg"></div>
+
+</div>
+
+
+
+<!-- SEARCH -->
+
+<div id="search" class="hidden">
+
+<h1>Search Lost Cloth</h1>
+
+<input id="stype" placeholder="Cloth Type">
+<input id="scolor" placeholder="Color">
+
+<button id="searchCloth">Search</button>
+<button class="back">Back</button>
+
+<div id="results"></div>
+
+</div>
+
+
+</div>
+
+
+
+<script>
+
+let clothes=[];
+
+
+/* login */
+
+$("#loginBtn").click(function(){
+
+if($("#regno").val() && $("#email").val()){
+
+$("#login").fadeOut(function(){
+$("#dashboard").fadeIn();
+});
+
+}
+
+});
+
+
+/* navigation */
+
+$("#reportBtn").click(function(){
+
+$("#dashboard").hide();
+$("#report").fadeIn();
+
+});
+
+$("#searchBtn").click(function(){
+
+$("#dashboard").hide();
+$("#search").fadeIn();
+
+});
+
+$(".back").click(function(){
+
+$("#report,#search").hide();
+$("#dashboard").fadeIn();
+
+});
+
+$("#logoutBtn").click(function(){
+
+$("#dashboard").hide();
+$("#login").fadeIn();
+
+});
+
+
+/* image preview */
+
+$("#imageUpload").change(function(){
+
+let reader=new FileReader();
+
+reader.onload=function(e){
+
+$("#preview").attr("src",e.target.result).show();
+
+};
+
+reader.readAsDataURL(this.files[0]);
+
+});
+
+
+/* upload */
+
+$("#uploadCloth").click(function(){
+
+let cloth={
+
+type:$("#type").val(),
+color:$("#color").val(),
+size:$("#size").val(),
+brand:$("#brand").val(),
+pattern:$("#pattern").val(),
+room:$("#room").val(),
+image:$("#preview").attr("src")
+
+};
+
+clothes.push(cloth);
+
+$("#msg").html("<div class='success'>Cloth uploaded successfully!</div>");
+
+$("input,textarea").val("");
+$("#preview").hide();
+
+});
+
+
+/* search */
+
+$("#searchCloth").click(function(){
+
+let type=$("#stype").val();
+let color=$("#scolor").val();
+
+let found=false;
+
+$("#results").html("");
+
+clothes.forEach(function(c){
+
+if(c.type==type && c.color==color){
+
+found=true;
+
+$("#results").append(
+
+"<div class='resultCard'>"+
+"<b>Type:</b> "+c.type+"<br>"+
+"<b>Color:</b> "+c.color+"<br>"+
+"<b>Size:</b> "+c.size+"<br>"+
+"<b>Brand:</b> "+c.brand+"<br>"+
+"<b>Found in Room:</b> "+c.room+
+"<img src='"+c.image+"'>"+
+"</div>"
+
+);
+
+}
+
+});
+
+
+if(!found){
+
+$("#results").html("<div class='notfound'>Clothing item not found</div>");
+
+}
+
+});
+
+</script>
+
+</body>
+</html>
